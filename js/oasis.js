@@ -61,6 +61,11 @@ var ICONS = {
   bano:'<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V5.5A2.5 2.5 0 0 1 10.5 4M7 19l-1 2M17 19l1 2"/>',
   pantalon:'<path d="M7 3h10l1 18h-4.5L12 10l-1.5 11H6z"/><path d="M7 6.5h10"/>',
   deporte:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 3-1.5 4.5h-5L8 10.5zM12 3v4.5M21 10.5l-5 0M3 10.5h5M6.5 19.5l3-4.5M17.5 19.5l-3-4.5"/>',
+  termo:'<path d="M5.5 4h10v2.5h-10z"/><path d="M6 6.5h9l-1.2 14.5H7.2z"/><path d="M14.8 9h2.7A1.5 1.5 0 0 1 19 10.5v4a1.5 1.5 0 0 1-1.5 1.5h-3.1M12 4V1.5"/>',
+  taza:'<path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
+  maquillaje:'<path d="M9 10h6v11H9z"/><path d="M10 10V6l4-3v7M9 14h6"/>',
+  anillo:'<circle cx="12" cy="15" r="6"/><path d="M9.5 9.5 8 6l2-3h4l2 3-1.5 3.5M8 6h8"/>',
+  llavero:'<circle cx="8" cy="8" r="4.5"/><path d="M11.2 11.2 20 20M16 16l2.5-2.5M18.5 18.5 21 16"/>',
   star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   all:'<path d="M3 20c3-6 6-8 9-8s6 2 9 8"/><path d="M7 20c0-4 1.5-9 1.5-9M8.5 11c-2-.5-3.5.5-4.5 2M8.5 11c1.5-1.5 3.5-1.5 5 0M8.5 11c0-2 1-3.5 3-4"/><circle cx="18" cy="6" r="2.5"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
@@ -595,7 +600,13 @@ function debtHTML(o){
   if(!isDebt(o)&&!(o.payments&&o.payments.length))return '';
   var paid=paidSum(o),tot=num(o.total),b=balance(o),pct=tot?Math.min(100,paid/tot*100):0;
   var h='<div class="debt"><div class="debt-top"><span>Abonado <b>'+usd(paid)+'</b> de '+usd(tot)+'</span>'+(isDebt(o)?'<span class="debt-bal">Debe '+usd(b)+'</span>':'')+'</div><div class="track"><div class="fill" style="width:'+pct+'%"></div></div>';
-  if(o.payments&&o.payments.length)h+='<div class="debt-pays">'+o.payments.map(function(p){return '<span>'+fmtDate(new Date(p.date)).slice(0,10)+' · '+usd(p.amt)+(p.method?' · '+esc(p.method):'')+'</span>'}).join('')+'</div>';
+  if(o.payments&&o.payments.length)h+='<div class="debt-pays">'+o.payments.map(function(p,k){var key=o.id+':'+k;
+    if(ui.payEdit===key)return '<div class="pay-form"><div class="combo"><input class="input" id="peAmt" type="number" min="0" step="0.5" inputmode="decimal" value="'+num(p.amt)+'" aria-label="Monto del abono">'+
+      '<select class="input" id="peMethod" aria-label="Método de pago" style="width:auto"><option value="">Método</option>'+S.settings.payments.map(function(m){return '<option'+(m===p.method?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select></div>'+
+      '<div class="row"><button class="btn btn-gold btn-sm" data-act="pe-save" data-id="'+esc(o.id)+'" data-i="'+k+'">Guardar cambio</button><button class="btn btn-ghost btn-sm" data-act="pe-cancel">Cancelar</button></div></div>';
+    if(ui.payDel===key)return '<div class="pay-line warn"><span>¿Borrar el abono de <b>'+usd(p.amt)+'</b> del '+fmtDate(new Date(p.date)).slice(0,10)+'? Los demás abonos no se tocan.</span><span class="row"><button class="btn btn-sm" style="background:var(--danger);color:#fff;border-color:var(--danger)" data-act="pd-yes" data-id="'+esc(o.id)+'" data-i="'+k+'">Sí, borrar</button><button class="btn btn-ghost btn-sm" data-act="pe-cancel">No</button></span></div>';
+    return '<div class="pay-line"><span>'+fmtDate(new Date(p.date)).slice(0,10)+' · <b>'+usd(p.amt)+'</b>'+(p.method?' · '+esc(p.method):'')+(p.edited?' <i class="hint">(corregido)</i>':'')+'</span>'+
+      '<span class="row"><button class="sq" data-act="pe-open" data-id="'+esc(o.id)+'" data-i="'+k+'" aria-label="Corregir abono">'+ico('edit')+'</button><button class="sq danger" data-act="pd-open" data-id="'+esc(o.id)+'" data-i="'+k+'" aria-label="Borrar abono">'+ico('trash')+'</button></span></div>'}).join('')+'</div>';
   if(isDebt(o)){
     if(ui.payFor===o.id){
       h+='<div class="pay-form"><div class="combo"><input class="input" id="payAmt" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Monto del abono ($)" aria-label="Monto del abono">'+
@@ -613,8 +624,15 @@ function addPayment(id,amt,method){
   amt=Math.round(num(amt)*100)/100;if(!(amt>0)){toast('Escribe el monto del abono.');return}
   var patch={payments:(o.payments||[]).concat([{amt:amt,date:Date.now(),method:method||''}])};ui.payFor=null;
   var after=Object.assign({},o,patch),b=balance(after);
-  if(b<=0){patch.status='pagado';toast('¡Pagó todo! El pedido pasó a Pagado.')}else toast('Abono de '+usd(amt)+' guardado. Debe '+usd(b)+'.');
+  if(b<=0){patch.status='pagado';patch.wasDebt=o.status;toast('¡Pagó todo! El pedido pasó a Pagado.')}else toast('Abono de '+usd(amt)+' guardado. Debe '+usd(b)+'.');
   setOrderField(id,patch);
+}
+function changePayments(id,list,msg){
+  var o=null;ui.orders.forEach(function(x){if(x.id===id)o=x});if(!o)return;
+  var patch={payments:list},paid=list.reduce(function(a,p){return a+num(p.amt)},0),tot=num(o.total);
+  if(isDebt(o)&&paid>=tot&&tot>0){patch.status='pagado';patch.wasDebt=o.status;msg+=' Ya pagó todo: pasó a Pagado.'}
+  else if(o.status==='pagado'&&o.wasDebt&&paid<tot){patch.status=o.wasDebt;msg+=' Vuelve a '+(o.wasDebt==='apartado'?'Apartado':'Crédito')+': debe '+usd(Math.round((tot-paid)*100)/100)+'.'}
+  ui.payEdit=null;ui.payDel=null;toast(msg);setOrderField(id,patch);
 }
 function missMsg(m){return m.length?' No encontré en el inventario: '+m.join(', ')+'. Ajústalo a mano.':''}
 function setOrderStatus(id,status){
@@ -836,7 +854,7 @@ function adminPromos(){
   h+='</div><button class="btn btn-ghost btn-sm" data-act="rv-add" style="align-self:flex-start">+ Agregar reseña</button></div>';
   return h;
 }
-var CAT_ICONS=['caballeros','damas','pantalon','zapatos','ninos','medias','gorras','accesorios','collares','lentes','reloj','carteras','mochila','perfumes','velas','bano','deporte','regalo','star'];
+var CAT_ICONS=['caballeros','damas','pantalon','zapatos','ninos','medias','gorras','accesorios','collares','anillo','lentes','reloj','carteras','mochila','perfumes','maquillaje','velas','termo','taza','llavero','bano','deporte','regalo','star'];
 var CAT_SIZES=[['caballeros','Ropa (S, M, L…)'],['zapatos','Zapatos (5 al 13)'],['ninos','Ropa de niños'],['gorras','Gorras (Ajustable, Única)'],['none','Sin talla']];
 function iconPicker(sel,act,extra){return '<div class="chips small">'+CAT_ICONS.map(function(k){return '<button type="button" class="chip" style="padding:6px 8px" data-act="'+act+'" data-v="'+k+'"'+(extra||'')+' aria-label="Dibujito '+k+'" aria-pressed="'+(sel===k)+'">'+ico(k)+'</button>'}).join('')+'</div>'}
 function adminCats(){
@@ -1071,6 +1089,15 @@ document.addEventListener('click',function(ev){
     case 'logout':if(AUTH)AUTH.signOut();break;
     case 'pay-open':ui.payFor=id;renderAdmin();setTimeout(function(){var e=document.getElementById('payAmt');if(e)e.focus()},30);break;
     case 'pay-cancel':ui.payFor=null;renderAdmin();break;
+    case 'pe-open':ui.payEdit=id+':'+ii;ui.payDel=null;ui.payFor=null;renderAdmin();break;
+    case 'pd-open':ui.payDel=id+':'+ii;ui.payEdit=null;renderAdmin();break;
+    case 'pe-cancel':ui.payEdit=null;ui.payDel=null;renderAdmin();break;
+    case 'pe-save':var eo=null;ui.orders.forEach(function(x){if(x.id===id)eo=x});if(!eo)break;
+      var na=Math.round(num((document.getElementById('peAmt')||{}).value)*100)/100;if(!(na>0)){toast('Escribe el monto. Si no pagó nada, usa el bote de basura.');break}
+      var nl=(eo.payments||[]).map(function(p,k){return k===ii?Object.assign({},p,{amt:na,method:(document.getElementById('peMethod')||{}).value||'',edited:true}):p});
+      changePayments(id,nl,'Abono corregido a '+usd(na)+'.');break;
+    case 'pd-yes':var dor=null;ui.orders.forEach(function(x){if(x.id===id)dor=x});if(!dor)break;
+      changePayments(id,(dor.payments||[]).filter(function(p,k){return k!==ii}),'Abono borrado.');break;
     case 'pay-save':addPayment(id,(document.getElementById('payAmt')||{}).value,(document.getElementById('payMethod')||{}).value);break;
     case 'pay-full':var po2=null;ui.orders.forEach(function(x){if(x.id===id)po2=x});if(po2)addPayment(id,balance(po2),(document.getElementById('payMethod')||{}).value);break;
     case 'qk-mode':ui.quick.mode=v;renderAdmin();break;
