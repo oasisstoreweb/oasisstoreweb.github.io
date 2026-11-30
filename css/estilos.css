@@ -384,3 +384,13 @@ a.icon-btn{text-decoration:none;font-size:13px;font-weight:600}
 .pay-form{display:flex;flex-direction:column;gap:8px}
 .debt-age{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
 .tiles-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
+/* Secciones dentro de una categoría */
+.subs{display:flex;gap:0;overflow-x:auto;margin:0 0 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.subs::-webkit-scrollbar{display:none}
+.sub-chip{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px 9px;font:600 14px var(--ui);color:var(--muted);letter-spacing:.02em;min-height:44px;cursor:pointer}
+.sub-chip[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+.sub-chip:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.sub-panel{margin:-4px 0 8px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.sub-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
+.sub-row .a-sub{min-width:22px;text-align:center}

@@ -4,7 +4,7 @@ window.OASIS_EJEMPLO = {
  "settings": {
   "banner": {
    "on": true,
-   "text": "Nuevas Jordan y Air Force en tienda · Pide por WhatsApp y retira o recibe por delivery"
+   "text": "Llegó lo nuevo de Tommy y Nike · Pide por WhatsApp y retira o recibe por delivery"
   },
   "coupons": [
    {
@@ -68,7 +68,21 @@ window.OASIS_EJEMPLO = {
   {
    "id": "caballeros",
    "name": "Caballeros",
-   "icon": "caballeros"
+   "icon": "caballeros",
+   "subs": [
+    {
+     "id": "chemises",
+     "name": "Chemises"
+    },
+    {
+     "id": "franelas",
+     "name": "Franelas"
+    },
+    {
+     "id": "shorts",
+     "name": "Shorts"
+    }
+   ]
   },
   {
    "id": "damas",
@@ -155,7 +169,8 @@ window.OASIS_EJEMPLO = {
     "M": 3,
     "L": 3,
     "XL": 3
-   }
+   },
+   "sub": "franelas"
   },
   {
    "id": "p02",
@@ -189,13 +204,14 @@ window.OASIS_EJEMPLO = {
     "M": 3,
     "L": 3,
     "XL": 3
-   }
+   },
+   "sub": ""
   },
   {
    "id": "p03",
    "cat": "caballeros",
-   "brand": "Jordan",
-   "name": "Short Jumpman Dri-FIT",
+   "brand": "Tommy Hilfiger",
+   "name": "Chemise clásica Tommy",
    "price": 35,
    "old": 0,
    "sizes": [
@@ -205,12 +221,13 @@ window.OASIS_EJEMPLO = {
     "XL"
    ],
    "colors": [
-    "Negro",
+    "Blanco",
+    "Azul marino",
     "Rojo"
    ],
    "tag": "",
    "featured": false,
-   "desc": "Tela que seca rápido, ideal para cancha o calle.",
+   "desc": "Chemise de algodón piqué con la bandera bordada.",
    "imgs": [],
    "stock": true,
    "isNew": false,
@@ -223,7 +240,8 @@ window.OASIS_EJEMPLO = {
     "M": 3,
     "L": 3,
     "XL": 3
-   }
+   },
+   "sub": "chemises"
   },
   {
    "id": "p04",
@@ -258,7 +276,8 @@ window.OASIS_EJEMPLO = {
     "M": 3,
     "L": 3,
     "XL": 3
-   }
+   },
+   "sub": "chemises"
   },
   {
    "id": "p05",
@@ -405,8 +424,8 @@ window.OASIS_EJEMPLO = {
   {
    "id": "p09",
    "cat": "zapatos",
-   "brand": "Jordan",
-   "name": "Air Jordan 1 Low",
+   "brand": "Tommy Hilfiger",
+   "name": "Zapatos casuales Tommy",
    "price": 135,
    "old": 0,
    "sizes": [
@@ -845,8 +864,8 @@ window.OASIS_EJEMPLO = {
   {
    "id": "p24",
    "cat": "ninos",
-   "brand": "Jordan",
-   "name": "Zapatos Jordan 1 Mid niño",
+   "brand": "Tommy Hilfiger",
+   "name": "Zapatos Tommy niño",
    "price": 85,
    "old": 0,
    "sizes": [
