@@ -1,0 +1,42 @@
+rules_version = '2';
+// Reglas de seguridad de Oasis Store.
+// Cómo usarlas: Firebase → Firestore Database → Reglas → pega TODO esto → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // La dueña es quien tiene un documento en "admins" con su UID.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Catálogo, inventario y ajustes: todos pueden verlos, solo la dueña cambia.
+    match /tienda/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Pedidos: los clientes solo pueden CREAR pedidos pendientes.
+    // No pueden ver, cambiar ni borrar nada. La dueña puede todo.
+    match /pedidos/{id} {
+      allow create: if isAdmin() || (
+           request.resource.data.status == 'pendiente'
+        && !('stockApplied' in request.resource.data)
+        && !('payments' in request.resource.data)
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 40
+        && request.resource.data.total is number
+        && request.resource.data.date is number
+        && id.size() >= 6 && id.size() <= 60
+      );
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Cada usuaria solo puede comprobar si ella misma es admin. Nadie escribe aquí desde la web.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
